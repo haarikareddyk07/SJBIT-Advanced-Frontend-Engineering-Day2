@@ -1,281 +1,184 @@
-import React, { useState } from 'react';
 
-type Notification = {
+import React, { useEffect, useState } from "react";
+
+type Bus = {
   id: number;
-  title: string;
-  message: string;
+  number: string;
+  route: string;
   time: string;
-  read: boolean;
-  icon: string;
+  status: string;
 };
 
-export const Mod04_StudentWorkspace: React.FC = () => {
+const initialBuses: Bus[] = [
+  { id: 1, number: "KA-01-101", route: "Campus - Majestic", time: "08:30 AM", status: "On Time" },
+  { id: 2, number: "KA-01-205", route: "Campus - Electronic City", time: "09:00 AM", status: "Delayed" },
+  { id: 3, number: "KA-01-309", route: "Campus - Yelahanka", time: "09:30 AM", status: "On Time" },
+];
 
-  const [notifications, setNotifications] = useState<Notification[]>([
-    {
-      id: 1,
-      title: 'Assignment Reminder',
-      message: 'Your React assignment is due tomorrow.',
-      time: '10 minutes ago',
-      read: false,
-      icon: '📚'
-    },
-    {
-      id: 2,
-      title: 'New Message',
-      message: 'You received a new message from your teammate.',
-      time: '30 minutes ago',
-      read: false,
-      icon: '💬'
-    },
-    {
-      id: 3,
-      title: 'Workshop Update',
-      message: 'Your frontend workshop schedule has been updated.',
-      time: '1 hour ago',
-      read: true,
-      icon: '🎯'
-    },
-    {
-      id: 4,
-      title: 'Project Submission',
-      message: 'Your project submission was successful.',
-      time: 'Yesterday',
-      read: true,
-      icon: '✅'
+function mockBusAPI(shouldFail: boolean): Promise<Bus[]> {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      shouldFail
+        ? reject(new Error("500 - Internal Server Error"))
+        : resolve(initialBuses);
+    }, 1000);
+  });
+}
+
+export function Mod04_StudentWorkspace() {
+  const [buses, setBuses] = useState<Bus[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState("");
+
+  async function fetchBuses(shouldFail: boolean) {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await mockBusAPI(shouldFail);
+      setBuses(data);
+      setLastUpdated(new Date().toLocaleTimeString());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+      setBuses([]);
+    } finally {
+      setLoading(false);
     }
-  ]);
+  }
 
-  const [selected, setSelected] = useState<number | null>(null);
-  const [activity, setActivity] = useState('Welcome! Check your notifications.');
+  useEffect(() => {
+    fetchBuses(false);
+  }, []);
 
-  // Parent card click
-  const openNotification = (
-    e: React.MouseEvent<HTMLDivElement>,
-    id: number
-  ) => {
-    setSelected(id);
-
-    setNotifications(prev =>
-      prev.map(n =>
-        n.id === id ? { ...n, read: true } : n
-      )
-    );
-
-    setActivity('📩 Notification opened');
+  const styles: Record<string, React.CSSProperties> = {
+    page: {
+      minHeight: "100vh",
+      padding: "35px",
+      background: "linear-gradient(135deg,#080e1c,#101c32,#111827)",
+      color: "#e2e8f0",
+      fontFamily: "Arial, sans-serif",
+    },
+    card: {
+      background: "rgba(25,39,62,0.85)",
+      border: "1px solid #263b5b",
+      padding: "24px",
+      borderRadius: "16px",
+      marginTop: "22px",
+      boxShadow: "0 8px 30px #00000030",
+    },
+    button: {
+      padding: "12px 20px",
+      border: "none",
+      borderRadius: "9px",
+      background: "#2563eb",
+      color: "white",
+      cursor: "pointer",
+      marginRight: "10px",
+      marginTop: "12px",
+      fontWeight: "bold",
+    },
+    bus: {
+      background: "#111e33",
+      border: "1px solid #304766",
+      padding: "18px",
+      borderRadius: "12px",
+      marginTop: "14px",
+    },
   };
-
-  // Child button click
-  const markUnread = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    id: number
-  ) => {
-    e.stopPropagation();
-
-    setNotifications(prev =>
-      prev.map(n =>
-        n.id === id ? { ...n, read: !n.read } : n
-      )
-    );
-
-    setActivity('🔔 Notification status changed');
-  };
-
-  // Delete button click
-  const deleteNotification = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    id: number
-  ) => {
-    e.stopPropagation();
-
-    setNotifications(prev =>
-      prev.filter(n => n.id !== id)
-    );
-
-    if (selected === id) {
-      setSelected(null);
-    }
-
-    setActivity('🗑️ Notification deleted');
-  };
-
-  const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
-    <div style={{
-      background: '#f5f3ff',
-      minHeight: '100vh',
-      padding: 30,
-      fontFamily: 'Arial'
-    }}>
-
-      {/* Header */}
-      <div style={{
-        background: '#4c1d95',
-        color: 'white',
-        padding: 25,
-        borderRadius: 18,
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap'
-      }}>
-        <div>
-          <h1>🔔 NotifyMe</h1>
-          <p>Your personal notification dashboard</p>
-        </div>
-
-        <div style={{
-          background: '#7c3aed',
-          padding: 15,
-          borderRadius: 12,
-          textAlign: 'center'
-        }}>
-          <h2 style={{ margin: 0 }}>{unreadCount}</h2>
-          <small>Unread</small>
-        </div>
-      </div>
-
-      {/* Activity */}
-      <div style={{
-        background: 'white',
-        padding: 15,
-        marginTop: 20,
-        borderRadius: 12,
-        color: '#5b21b6'
-      }}>
-        <b>Recent Activity:</b> {activity}
-      </div>
-
-      {/* Notifications */}
-      <h2 style={{ color: '#4c1d95', marginTop: 30 }}>
-        Your Notifications
-      </h2>
-
-      {notifications.length === 0 && (
-        <p style={{ textAlign: 'center', color: '#777' }}>
-          No notifications available!
+    <div style={styles.page}>
+      <header style={{ marginBottom: "30px" }}>
+        <p style={{ color: "#38bdf8", letterSpacing: "4px", fontSize: "12px" }}>
+          SMART CAMPUS TRANSIT
         </p>
-      )}
+        <h1 style={{ fontSize: "36px", margin: "8px 0" }}>
+          ROUTE<span style={{ color: "#38bdf8" }}>FLOW</span>
+        </h1>
+        <p style={{ color: "#94a3b8" }}>
+          Real-time bus information and API monitoring dashboard
+        </p>
+      </header>
 
-      {notifications.map(n => (
-        <div
-          key={n.id}
-          onClick={(e) => openNotification(e, n.id)}
-          style={{
-            background: 'white',
-            padding: 20,
-            marginBottom: 15,
-            borderRadius: 14,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 15,
-            borderLeft: n.read
-              ? '5px solid #d1d5db'
-              : '5px solid #7c3aed',
-            boxShadow: '0 3px 10px #0001',
-            cursor: 'pointer'
-          }}
-        >
-
-          <div style={{ fontSize: 30 }}>
-            {n.icon}
+      <div style={styles.card}>
+        <h2>Dashboard Overview</h2>
+        <div style={{ display: "flex", gap: "35px", flexWrap: "wrap" }}>
+          <div>
+            <p style={{ color: "#94a3b8" }}>TOTAL BUSES</p>
+            <h2 style={{ color: "#38bdf8", fontSize: "30px" }}>
+              {buses.length}
+            </h2>
           </div>
-
-          <div style={{ flex: 1 }}>
-            <h3 style={{
-              margin: '0 0 7px',
-              color: '#312e81'
-            }}>
-              {n.title}
+          <div>
+            <p style={{ color: "#94a3b8" }}>API STATUS</p>
+            <h3 style={{ color: error ? "#f87171" : "#4ade80" }}>
+              {loading ? "Loading..." : error ? "Failed" : "Connected"}
             </h3>
-
-            <p style={{
-              margin: '0 0 7px',
-              color: '#666'
-            }}>
-              {n.message}
-            </p>
-
-            <small style={{ color: '#999' }}>
-              {n.time}
-            </small>
-
-            <p style={{
-              color: n.read ? '#16a34a' : '#7c3aed',
-              fontSize: 12,
-              fontWeight: 'bold',
-              marginBottom: 0
-            }}>
-              {n.read ? '✓ READ' : '● UNREAD'}
-            </p>
           </div>
-
-          {/* Child buttons */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8
-          }}>
-
-            <button
-              onClick={(e) => markUnread(e, n.id)}
-              style={{
-                background: '#ede9fe',
-                color: '#5b21b6',
-                border: 'none',
-                padding: 9,
-                borderRadius: 8,
-                cursor: 'pointer'
-              }}
-            >
-              {n.read ? 'Mark Unread' : 'Mark Read'}
-            </button>
-
-            <button
-              onClick={(e) => deleteNotification(e, n.id)}
-              style={{
-                background: '#fee2e2',
-                color: '#dc2626',
-                border: 'none',
-                padding: 9,
-                borderRadius: 8,
-                cursor: 'pointer'
-              }}
-            >
-              Delete
-            </button>
-
+          <div>
+            <p style={{ color: "#94a3b8" }}>LAST UPDATED</p>
+            <h3>{lastUpdated || "Not updated"}</h3>
           </div>
-
         </div>
-      ))}
 
-      {/* Selected Notification */}
-      {selected !== null && notifications.some(n => n.id === selected) && (
-        <div style={{
-          background: '#ddd6fe',
-          padding: 20,
-          borderRadius: 14,
-          marginTop: 20,
-          color: '#4c1d95'
-        }}>
-          <h3>📌 Selected Notification</h3>
-          <p>
-            {notifications.find(n => n.id === selected)?.title}
-          </p>
-        </div>
-      )}
+        <button
+          style={styles.button}
+          onClick={() => fetchBuses(false)}
+          disabled={loading}
+        >
+          ↻ Refresh Buses
+        </button>
 
-      {/* Footer */}
-      <div style={{
-        textAlign: 'center',
-        marginTop: 30,
-        color: '#777'
-      }}>
-        <p>NotifyMe | Stay Updated, Stay Organized ✨</p>
+        <button
+          style={{ ...styles.button, background: "#dc2626" }}
+          onClick={() => fetchBuses(true)}
+          disabled={loading}
+        >
+          ⚠ Test Error (500)
+        </button>
       </div>
 
+      {loading && (
+        <div style={styles.card}>
+          <h3 style={{ color: "#38bdf8" }}>Fetching Bus Data...</h3>
+          <p style={{ color: "#94a3b8" }}>Please wait while the API responds.</p>
+        </div>
+      )}
+
+      {error && (
+        <div style={{ ...styles.card, borderColor: "#ef4444" }}>
+          <h3 style={{ color: "#f87171" }}>API Request Failed</h3>
+          <p>{error}</p>
+          <button style={styles.button} onClick={() => fetchBuses(false)}>
+            Retry Request
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && buses.length > 0 && (
+        <div style={styles.card}>
+          <h2>Available Buses</h2>
+          {buses.map((bus) => (
+            <div key={bus.id} style={styles.bus}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
+                <h3 style={{ color: "#38bdf8" }}>🚌 {bus.number}</h3>
+                <strong style={{
+                  color: bus.status === "Delayed" ? "#fbbf24" : "#4ade80",
+                }}>
+                  ● {bus.status}
+                </strong>
+              </div>
+              <p style={{ color: "#cbd5e1" }}>Route: {bus.route}</p>
+              <p style={{ color: "#94a3b8" }}>Departure: {bus.time}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <footer style={{ textAlign: "center", marginTop: "35px", color: "#64748b", fontSize: "12px" }}>
+        ROUTEFLOW • CAMPUS TRANSIT MANAGEMENT
+      </footer>
     </div>
   );
-};
+}

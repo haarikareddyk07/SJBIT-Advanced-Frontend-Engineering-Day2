@@ -1,349 +1,419 @@
-import React, { useState } from 'react';
 
-interface FormValues {
-  name: string;
-  upiId: string;
-  amount: string;
-  purpose: string;
-}
+import React, { useState } from "react";
 
-interface FormErrors {
-  name?: string;
-  upiId?: string;
-  amount?: string;
-}
+type Device = "phone" | "tablet" | "laptop";
 
-const initialValues: FormValues = {
-  name: '',
-  upiId: '',
-  amount: '',
-  purpose: 'Food',
+const courses = [
+  {
+    number: "01",
+    title: "React Development",
+    category: "FRONTEND ENGINEERING",
+    description: "Build modern interactive websites using components, hooks and state.",
+    duration: "4 Weeks",
+    level: "Beginner",
+    icon: "⚛",
+    color: "#22d3ee",
+  },
+  {
+    number: "02",
+    title: "Artificial Intelligence",
+    category: "INTELLIGENT TECHNOLOGY",
+    description: "Explore machine learning and the future of intelligent systems.",
+    duration: "6 Weeks",
+    level: "Advanced",
+    icon: "✧",
+    color: "#c084fc",
+  },
+  {
+    number: "03",
+    title: "Cloud Computing",
+    category: "CLOUD TECHNOLOGY",
+    description: "Understand cloud infrastructure, storage and deployment.",
+    duration: "5 Weeks",
+    level: "Intermediate",
+    icon: "☁",
+    color: "#60a5fa",
+  },
+  {
+    number: "04",
+    title: "Cyber Security",
+    category: "DIGITAL SECURITY",
+    description: "Discover network protection and modern security practices.",
+    duration: "5 Weeks",
+    level: "Intermediate",
+    icon: "⬡",
+    color: "#34d399",
+  },
+];
+
+const styles: Record<string, React.CSSProperties> = {
+  page: {
+    minHeight: "100vh",
+    width: "100%",
+    background: "#080b16",
+    color: "#f8fafc",
+    padding: "35px 20px",
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
+    boxSizing: "border-box",
+  },
+  container: {
+    maxWidth: "1120px",
+    margin: "0 auto",
+  },
+  logo: {
+    width: "43px",
+    height: "43px",
+    borderRadius: "13px",
+    background: "linear-gradient(135deg,#8b5cf6,#4f46e5)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "22px",
+    fontWeight: 800,
+    boxShadow: "0 5px 25px #7c3aed44",
+  },
+  panel: {
+    background: "#12182a",
+    border: "1px solid #27314b",
+    borderRadius: "18px",
+    padding: "20px",
+    marginBottom: "30px",
+  },
 };
 
-// PURE VALIDATION FUNCTION
-const validateForm = (values: FormValues): FormErrors => {
-  const errors: FormErrors = {};
+export function Mod08_StudentWorkspace() {
+  const [device, setDevice] = useState<"phone" | "tablet" | "laptop">("phone");
 
-  if (values.name.trim().length < 3) {
-    errors.name = 'Enter a name with at least 3 characters.';
-  }
+  const deviceOptions = [
+    { id: "phone" as Device, label: "Phone", icon: "📱", width: "360px", count: 1 },
+    { id: "tablet" as Device, label: "Tablet", icon: "📟", width: "768px", count: 2 },
+    { id: "laptop" as Device, label: "Laptop", icon: "💻", width: "1024px", count: 3 },
+  ];
 
-  const upiPattern = /^[\w.-]+@[a-zA-Z][a-zA-Z0-9.-]*$/;
-
-  if (!values.upiId.trim()) {
-    errors.upiId = 'UPI ID is required.';
-  } else if (!upiPattern.test(values.upiId.trim())) {
-    errors.upiId = 'Enter a valid UPI ID (example@bank).';
-  }
-
-  if (!values.amount.trim() || Number(values.amount) <= 0) {
-    errors.amount = 'Amount must be greater than ₹0.';
-  }
-
-  return errors;
-};
-
-export const Mod08_StudentWorkspace: React.FC = () => {
-  const [values, setValues] = useState<FormValues>(initialValues);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [receipt, setReceipt] = useState(false);
-
-  // HANDLE INPUT CHANGES
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-
-    const updatedValues = { ...values, [name]: value };
-
-    setValues(updatedValues);
-    setErrors(validateForm(updatedValues));
-    setReceipt(false);
-  };
-
-  // TRACK TOUCHED FIELDS
-  const handleBlur = (
-    e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    setTouched(prev => ({
-      ...prev,
-      [e.target.name]: true
-    }));
-  };
-
-  // SUBMIT FORM
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const validationErrors = validateForm(values);
-
-    setErrors(validationErrors);
-
-    setTouched({
-      name: true,
-      upiId: true,
-      amount: true
-    });
-
-    if (Object.keys(validationErrors).length === 0) {
-      setReceipt(true);
-    }
-  };
-
-  // RESET FORM
-  const handleReset = () => {
-    setValues(initialValues);
-    setErrors({});
-    setTouched({});
-    setReceipt(false);
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '13px',
-    marginTop: 8,
-    border: '1px solid #d1d5db',
-    borderRadius: 10,
-    fontSize: 15,
-    boxSizing: 'border-box',
-    outline: 'none'
-  };
-
-  const showError = (field: keyof FormErrors) =>
-    touched[field] && errors[field];
+  const activeDevice = deviceOptions.find((item) => item.id === device)!;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#f1f5f9',
-      padding: 25,
-      fontFamily: 'Arial'
-    }}>
+    <div style={styles.page}>
+      <div style={styles.container}>
 
-      {/* HEADER */}
-      <div style={{
-        background: '#172554',
-        color: 'white',
-        padding: 25,
-        borderRadius: 18,
-        textAlign: 'center'
-      }}>
-        <h1>💸 CampusPay</h1>
-        <p>Fast. Secure. Simple UPI Payments.</p>
-        <span style={{ color: '#93c5fd' }}>
-          YOUR DIGITAL PAYMENT DESK
-        </span>
-      </div>
-
-      {/* MAIN SECTION */}
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        gap: 25,
-        marginTop: 30
-      }}>
-
-        {/* PAYMENT FORM */}
-        <div style={{
-          background: 'white',
-          padding: 25,
-          borderRadius: 18,
-          width: 370,
-          maxWidth: '100%',
-          boxSizing: 'border-box',
-          boxShadow: '0 5px 20px #0001'
+        {/* NAVIGATION */}
+        <header style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "15px",
+          borderBottom: "1px solid #263047",
+          paddingBottom: "22px",
+          marginBottom: "42px",
         }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "13px" }}>
+            <div style={styles.logo}>O</div>
+            <div>
+              <div style={{ fontSize: "19px", fontWeight: 800, letterSpacing: "3px" }}>
+                OBSIDIAN
+              </div>
+              <div style={{ color: "#8994ac", fontSize: "9px", letterSpacing: "3px" }}>
+                LEARNING ECOSYSTEM
+              </div>
+            </div>
+          </div>
 
-          <h2 style={{ color: '#172554' }}>
-            📲 Send Money
-          </h2>
+          <span style={{
+            background: "#211b3c",
+            color: "#c4b5fd",
+            padding: "9px 15px",
+            borderRadius: "30px",
+            fontSize: "11px",
+            letterSpacing: "1px",
+          }}>
+            SJBIT STUDENT PORTAL
+          </span>
+        </header>
 
-          <p style={{ color: '#64748b' }}>
-            Enter the receiver details below.
+        {/* HERO */}
+        <section style={{ marginBottom: "35px" }}>
+          <p style={{
+            color: "#a78bfa",
+            fontSize: "11px",
+            fontWeight: 800,
+            letterSpacing: "3px",
+          }}>
+            YOUR FUTURE STARTS HERE
           </p>
 
-          <form onSubmit={handleSubmit} noValidate>
-
-            {/* NAME */}
-            <label><b>Receiver Name</b></label>
-
-            <input
-              style={inputStyle}
-              name="name"
-              placeholder="Enter full name"
-              value={values.name}
-              onChange={handleChange}
-              onBlur={handleBlur}
-            />
-
-            {showError('name') && (
-              <p style={{ color: '#dc2626', fontSize: 13 }}>
-                ⚠ {errors.name}
-              </p>
-            )}
-
-            {/* UPI ID */}
-            <label><b>UPI ID</b></label>
-
-            <input
-              style={inputStyle}
-              name="upiId"
-              placeholder="example@bank"
-              value={values.upiId}
-              onChange={handleChange}
-              onBlur={handleBlur}
-            />
-
-            {showError('upiId') && (
-              <p style={{ color: '#dc2626', fontSize: 13 }}>
-                ⚠ {errors.upiId}
-              </p>
-            )}
-
-            {/* AMOUNT */}
-            <label><b>Transfer Amount (₹)</b></label>
-
-            <input
-              style={inputStyle}
-              type="number"
-              name="amount"
-              placeholder="Enter amount"
-              value={values.amount}
-              onChange={handleChange}
-              onBlur={handleBlur}
-            />
-
-            {showError('amount') && (
-              <p style={{ color: '#dc2626', fontSize: 13 }}>
-                ⚠ {errors.amount}
-              </p>
-            )}
-
-            {/* PURPOSE */}
-            <label><b>Payment Purpose</b></label>
-
-            <select
-              style={inputStyle}
-              name="purpose"
-              value={values.purpose}
-              onChange={handleChange}
-            >
-              <option>Food</option>
-              <option>College Fees</option>
-              <option>Shopping</option>
-              <option>Travel</option>
-              <option>Other</option>
-            </select>
-
-            <button
-              type="submit"
-              style={{
-                width: '100%',
-                padding: 14,
-                marginTop: 22,
-                background: '#2563eb',
-                color: 'white',
-                border: 'none',
-                borderRadius: 10,
-                fontSize: 16,
-                fontWeight: 'bold',
-                cursor: 'pointer'
-              }}
-            >
-              🔒 Validate & Transfer
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              style={{
-                width: '100%',
-                padding: 12,
-                marginTop: 10,
-                background: '#e2e8f0',
-                color: '#334155',
-                border: 'none',
-                borderRadius: 10,
-                cursor: 'pointer'
-              }}
-            >
-              Reset Form
-            </button>
-
-          </form>
-        </div>
-
-        {/* LIVE PREVIEW */}
-        <div style={{
-          background: '#172554',
-          color: 'white',
-          padding: 25,
-          borderRadius: 18,
-          width: 300,
-          maxWidth: '100%',
-          alignSelf: 'flex-start'
-        }}>
-
-          <h2>🧾 Payment Preview</h2>
-
-          <p style={{ color: '#93c5fd' }}>RECEIVER</p>
-          <h3>{values.name.trim() || 'Not entered yet'}</h3>
-
-          <p style={{ color: '#93c5fd' }}>UPI ADDRESS</p>
-          <h3>{values.upiId || 'Not entered yet'}</h3>
-
-          <p style={{ color: '#93c5fd' }}>PAYMENT PURPOSE</p>
-          <h3>{values.purpose}</h3>
-
-          <hr style={{ borderColor: '#475569' }} />
-
-          <p style={{ color: '#93c5fd' }}>TRANSFER AMOUNT</p>
-
-          <h1 style={{ fontSize: 38 }}>
-            ₹{values.amount || '0'}
+          <h1 style={{
+            fontSize: "clamp(34px, 6vw, 55px)",
+            lineHeight: 1.15,
+            fontWeight: 800,
+            margin: "12px 0",
+          }}>
+            Learn Beyond
+            <br />
+            <span style={{
+              background: "linear-gradient(90deg,#a78bfa,#22d3ee)",
+              backgroundClip: "text",
+              WebkitBackgroundClip: "text",
+              color: "transparent",
+            }}>
+              Boundaries.
+            </span>
           </h1>
 
           <p style={{
-            background: '#1e3a8a',
-            padding: 12,
-            borderRadius: 10,
-            textAlign: 'center'
+            color: "#94a3b8",
+            fontSize: "14px",
+            lineHeight: 1.8,
+            maxWidth: "520px",
           }}>
-            🔐 Secure Payment Preview
+            Explore the technologies shaping tomorrow. Discover your next
+            skill and turn your curiosity into innovation.
           </p>
+        </section>
 
-        </div>
-      </div>
+        {/* DEVICE SELECTOR */}
+        <section style={styles.panel}>
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "10px",
+            marginBottom: "18px",
+          }}>
+            <div>
+              <h2 style={{ fontSize: "16px", margin: 0 }}>Display Configuration</h2>
+              <p style={{ color: "#8490a9", fontSize: "12px", margin: "6px 0 0" }}>
+                Choose a device to preview the responsive gallery
+              </p>
+            </div>
 
-      {/* SUCCESS RECEIPT */}
-      {receipt && (
-        <div style={{
-          background: '#dcfce7',
-          color: '#166534',
-          maxWidth: 650,
-          margin: '30px auto',
-          padding: 25,
-          borderRadius: 18,
-          textAlign: 'center',
-          border: '2px solid #86efac'
+            <span style={{
+              color: "#4ade80",
+              background: "#123126",
+              borderRadius: "20px",
+              padding: "7px 12px",
+              fontSize: "10px",
+            }}>
+              ● SYSTEM ACTIVE
+            </span>
+          </div>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+            gap: "10px",
+          }}>
+            {deviceOptions.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setDevice(item.id)}
+                style={{
+                  background: device === item.id
+                    ? "linear-gradient(135deg,#6d42ce,#4932a0)"
+                    : "#0b1020",
+                  color: "#ffffff",
+                  border: device === item.id
+                    ? "1px solid #a78bfa"
+                    : "1px solid #303951",
+                  borderRadius: "13px",
+                  padding: "15px 5px",
+                  cursor: "pointer",
+                  boxShadow: device === item.id
+                    ? "0 5px 20px #7c3aed33"
+                    : "none",
+                  transition: "all 0.2s ease",
+                }}
+              >
+                <div style={{ fontSize: "23px" }}>{item.icon}</div>
+                <div style={{ fontWeight: 700, fontSize: "13px", marginTop: "7px" }}>
+                  {item.label}
+                </div>
+                <div style={{ fontSize: "10px", color: "#c4b5fd", marginTop: "5px" }}>
+                  {item.width}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* GALLERY HEADER */}
+        <section style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "end",
+          flexWrap: "wrap",
+          gap: "12px",
+          marginBottom: "20px",
         }}>
-          <h1>🎉 Validation Successful!</h1>
+          <div>
+            <p style={{
+              color: "#a78bfa",
+              fontSize: "10px",
+              letterSpacing: "2px",
+              fontWeight: 800,
+            }}>
+              KNOWLEDGE HUB / 2026
+            </p>
+            <h2 style={{ fontSize: "25px", margin: "7px 0 0", fontWeight: 800 }}>
+              Explore Courses
+            </h2>
+          </div>
 
-          <h2>Payment Details Verified</h2>
+          <div style={{
+            background: "#171d32",
+            border: "1px solid #343c58",
+            borderRadius: "10px",
+            padding: "10px 14px",
+            fontSize: "12px",
+            color: "#c4b5fd",
+          }}>
+            {activeDevice.count} COLUMN{activeDevice.count > 1 ? "S" : ""} ACTIVE
+          </div>
+        </section>
 
-          <p>Receiver: {values.name}</p>
-          <p>UPI ID: {values.upiId}</p>
-          <p>Purpose: {values.purpose}</p>
+        {/* RESPONSIVE GRID */}
+        <main style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${activeDevice.count}, minmax(0, 1fr))`,
+          gap: "17px",
+          transition: "all 0.3s ease",
+        }}>
+          {courses.map((course) => (
+            <article
+              key={course.number}
+              style={{
+                background: "linear-gradient(145deg,#171e34,#101526)",
+                border: "1px solid #303951",
+                borderRadius: "17px",
+                padding: "21px",
+                minWidth: 0,
+                boxShadow: "0 12px 30px #00000025",
+              }}
+            >
+              <div style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "25px",
+              }}>
+                <div style={{
+                  width: "48px",
+                  height: "48px",
+                  borderRadius: "13px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: `${course.color}18`,
+                  border: `1px solid ${course.color}55`,
+                  color: course.color,
+                  fontSize: "25px",
+                }}>
+                  {course.icon}
+                </div>
 
-          <h1>₹{Number(values.amount).toFixed(2)}</h1>
+                <span style={{
+                  color: "#64748b",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                }}>
+                  #{course.number}
+                </span>
+              </div>
 
-          <p>All form details passed validation.</p>
-          <b>Demo only — no actual money was transferred.</b>
-        </div>
-      )}
+              <p style={{
+                color: course.color,
+                fontSize: "9px",
+                fontWeight: 800,
+                letterSpacing: "1.5px",
+                marginBottom: "9px",
+              }}>
+                {course.category}
+              </p>
 
+              <h3 style={{
+                fontSize: "18px",
+                fontWeight: 800,
+                lineHeight: 1.4,
+                margin: "0 0 12px",
+                overflowWrap: "anywhere",
+              }}>
+                {course.title}
+              </h3>
+
+              <p style={{
+                color: "#9aa5bb",
+                fontSize: "12px",
+                lineHeight: 1.8,
+                minHeight: "65px",
+                margin: 0,
+              }}>
+                {course.description}
+              </p>
+
+              <div style={{
+                borderTop: "1px solid #303951",
+                margin: "20px 0 15px",
+              }} />
+
+              <div style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "8px",
+              }}>
+                <span style={{ color: "#aab4c8", fontSize: "11px" }}>
+                  ◷ {course.duration}
+                </span>
+
+                <span style={{
+                  color: "#c4b5fd",
+                  background: "#282044",
+                  padding: "6px 10px",
+                  borderRadius: "20px",
+                  fontSize: "9px",
+                }}>
+                  {course.level}
+                </span>
+              </div>
+
+              {/* REQUIRED DESKTOP BADGE */}
+              {device !== "phone" && (
+                <div style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginTop: "17px",
+                  padding: "10px",
+                  borderRadius: "9px",
+                  background: "#123126",
+                  border: "1px solid #236346",
+                  color: "#6ee7b7",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                }}>
+                  <span>✦ Desktop Info</span>
+                  <span>✓ Available</span>
+                </div>
+              )}
+            </article>
+          ))}
+        </main>
+
+        {/* FOOTER */}
+        <footer style={{
+          borderTop: "1px solid #27314b",
+          marginTop: "45px",
+          paddingTop: "20px",
+          textAlign: "center",
+          color: "#64748b",
+          fontSize: "10px",
+          letterSpacing: "2px",
+        }}>
+          OBSIDIAN ACADEMY © 2026 · LEARN WITHOUT LIMITS
+        </footer>
+
+      </div>
     </div>
   );
-};
+}
